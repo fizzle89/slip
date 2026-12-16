@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         error:
-          "No model key configured. Copy .env.example to .env and set THESYS_API_KEY (OpenUI Gateway, free plan) or SLIP_API_KEY with SLIP_BASE_URL. The screens in the README show what the app answers once a key is in place.",
+          "No model key configured. Copy .env.example to .env and set THESYS_API_KEY (OpenUI Gateway, free plan) or SLIP_API_KEY with SLIP_BASE_URL.",
       },
       { status: 503 },
     );
