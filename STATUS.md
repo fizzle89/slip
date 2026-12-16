@@ -38,7 +38,14 @@ Any other OpenAI-compatible endpoint works through SLIP_BASE_URL / SLIP_API_KEY 
 - Prompt quality is good but unpolished: watch for prose preambles, extra screens, wrong month.
 - Then: one-minute demo video, public repo, submission post (all need his approval).
 
-## Demo video
+## Demo video (done 16 Dec 13:59)
+- /downloads/slip/slip-demo.mp4: 41.4s, 1440x900, captions burned in, silent.
+- Built from one continuous recording (scripts/record2.mjs) by matching each finished screen to a
+  beat screenshot (/tmp/align.py), then cutting the waits and holding each screen 5s (/tmp/vid2/cut.py).
+- Beats: title, welcome, board, reminder, slip, payment form, settled slip, month, end card.
+- Re-record with a FRESH dev server: the book is in memory and keeps payments across sessions.
+
+## Demo video (old notes)
 - scripts/record.mjs records a real session (playwright video) and writes /tmp/vid/marks.json with
   the time of every beat. It got through welcome, board, remind, reminder, slip and the payment
   form on take 1 (timings in /tmp/record.log: board-done 32.3s, reminder-done 54.5s, slip-done 75.7s,
