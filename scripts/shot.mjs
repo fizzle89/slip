@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const url = process.argv[2] || "http://localhost:3000/preview";
+const out = process.argv[3] || "/tmp/shot.png";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 820, height: 1200 }, deviceScaleFactor: 2 });
+await p.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: out, fullPage: true });
+console.log("saved", out);
+await b.close();

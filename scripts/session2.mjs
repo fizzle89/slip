@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const prompt = process.argv[2] || "Show me ORD-1041";
+const out = process.argv[3] || "/tmp/s3.png";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 980 }, deviceScaleFactor: 2 });
+await p.goto("http://localhost:3000/", { waitUntil: "networkidle", timeout: 60000 });
+await p.waitForTimeout(1200);
+await p.getByPlaceholder("Ask anything...").first().fill(prompt);
+await p.keyboard.press("Enter");
+await p.waitForTimeout(26000);
+await p.screenshot({ path: out, fullPage: false });
+console.log("shot", out);
+await b.close();

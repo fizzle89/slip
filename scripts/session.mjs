@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+p.on("console", (m) => { if (m.type() === "error") console.log("PAGE ERR:", m.text().slice(0, 300)); });
+await p.goto("http://localhost:3000/", { waitUntil: "networkidle", timeout: 60000 });
+await p.waitForTimeout(1500);
+await p.screenshot({ path: "/tmp/s1-welcome.png" });
+const starter = p.getByText("Who owes me this week?").first();
+await starter.click();
+await p.waitForTimeout(24000);
+await p.screenshot({ path: "/tmp/s2-board.png" });
+console.log("done");
+await b.close();

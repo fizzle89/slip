@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, recordVideo: { dir: "/tmp/vid2", size: { width: 1440, height: 900 } } });
+const p = await ctx.newPage();
+p.on("console", (m) => { if (m.type() === "error") console.log("ERR:", m.text().slice(0, 200)); });
+p.on("pageerror", (e) => console.log("PAGEERROR:", String(e).slice(0, 200)));
+await p.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+await p.waitForTimeout(4000);
+console.log("body:", (await p.locator("body").innerText()).slice(0, 300).replace(/\n/g, " | "));
+console.log("inputs:", await p.locator("textarea, input").count());
+await p.screenshot({ path: "/tmp/vidcheck.png" });
+await ctx.close(); await b.close();

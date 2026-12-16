@@ -1,0 +1,55 @@
+# Slip: state of the build (2026-12-16, 05:52 GMT)
+
+Buildathon: Burn the Chat / OpenUI. Entries close Dec 20 11:59 PM PT = Dec 21 07:59 GMT.
+Track: Application. Judged on usefulness, interface fit, UX polish (1-5 each).
+
+## Running it
+`npm install && npm run dev` (Next 16, Turbopack, port 3000).
+`.env` holds THESYS_API_KEY (OpenUI Gateway, free plan, minted 16 Dec for the account on the
+business Gmail). With that key the app runs on `google/gemini-4-hydrogen-free`.
+Any other OpenAI-compatible endpoint works through SLIP_BASE_URL / SLIP_API_KEY / SLIP_MODEL.
+`scripts/mock-model.mjs` is a local stand-in on :4100 for UI work without the key.
+
+## All five flows verified against the real model (16 Dec)
+1. Board: "Who owes me this week?" -> read_books(outstanding) -> GH₵4,980 across 7 orders, sorted by
+   days late, Remind per row, Reminded badge, Remind all + 14+ days.
+2. Slip: "Show me ORD-1041" -> items, Total/Paid/Still owed, 21 days late badge, actions.
+3. Record payment: tap Record payment -> form prefilled 840, MoMo/Cash/Bank, submit ->
+   slip re-renders Paid 1,240 / Still owed 0 with a Settled badge.
+4. Reminder: "Draft a reminder for ORD-1044" -> real WhatsApp text, Send on WhatsApp, Firmer, Mark reminded.
+5. Month: "How did November go?" -> read_books(month: "November") -> November 2026, collected,
+   still owed, average order, weekly bars, biggest debtor line.
+
+## Fixed today, do not undo
+- Gateway cloud mode wraps answers in `]]>openui:` markers and the model adds a prose preamble;
+  either one leaves the renderer blank. src/app/api/chat/route.ts strips markers and anything
+  before the program as the stream passes.
+- Do not override `foreground` in the theme (it drives solid buttons and list surfaces).
+- The library ThemeProvider must wrap AgentInterface or answers render in the default theme.
+
+## Known issues / next
+- Fixed 16 Dec: the month view was returning the global outstanding total as "still owed".
+  It is now scoped to the month's own orders (November = GH₵840 from ORD-1041 alone).
+  The board's GH₵4,980 is still correct: only one of the seven open orders is a November order.
+- Fixed 16 Dec: chart bars are brand green through a CSS override on .openui-bar-chart-bar
+  (the library hardcodes fill="#0285ff" as an attribute; the palette token is not used).
+- No Celebration on a settled order even though the rule asks for it.
+- Free-model latency is 9-13 s per answer. The demo video must cut around it, not fake it.
+- Prompt quality is good but unpolished: watch for prose preambles, extra screens, wrong month.
+- Then: one-minute demo video, public repo, submission post (all need his approval).
+
+## Demo video
+- scripts/record.mjs records a real session (playwright video) and writes /tmp/vid/marks.json with
+  the time of every beat. It got through welcome, board, remind, reminder, slip and the payment
+  form on take 1 (timings in /tmp/record.log: board-done 32.3s, reminder-done 54.5s, slip-done 75.7s,
+  payform-done 97.8s), then failed on the submit button selector.
+- Next: match the submit button by /^Record GH/ or by role=button inside the form, re-record, then cut
+  the waiting with ffmpeg (trim between marks, hold each finished screen ~3s), add captions, export 60s.
+- The composer in a fresh context is the welcome composer: getByPlaceholder("Ask anything...").first().
+  .openui-agent-thread-composer__input is hidden until a thread starts.
+
+## Test harness
+- scripts/shot.mjs <url> <out> <w> <h>; scripts/session.mjs (starter click), session2.mjs (one prompt),
+  session3.mjs (slip -> payment -> settled), session4.mjs (reminder + month).
+- scripts/signin.mjs: the OIDC sign-in + key mint (never prints the key).
+- /preview renders the five golden programs statically.
