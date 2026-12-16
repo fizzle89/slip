@@ -38,6 +38,17 @@ Any other OpenAI-compatible endpoint works through SLIP_BASE_URL / SLIP_API_KEY 
 - Prompt quality is good but unpolished: watch for prose preambles, extra screens, wrong month.
 - Then: one-minute demo video, public repo, submission post (all need his approval).
 
+## Recording pipeline (dry-run verified 16 Dec 14:44)
+- `scripts/record3.mjs` waits for the answer to finish (the shell prints "Working" while streaming),
+  scrolls the newest answer to the top of `.openui-agent-thread-scroll-area` (the messages div does not
+  scroll), screenshots, then holds 6s. It also injects `padding-bottom:72vh` on the scroll area for the
+  duration of the recording only, so short answers can reach the top.
+- `scripts/cut3.py <webm> <beatdir> <out.mp4>` calibrates the recorder clock against the video on the
+  welcome beat, then cuts [shotAt+0.3, shotAt+5.3] per beat: entirely inside the finished screen.
+- Verified against `scripts/mock-model.mjs` (a local stand-in, not used for the real video): six beats in
+  ~80s, output 1440x900, 40.0s, no spinner, no strip of the previous screen, caption over its own screen.
+- Real recording still waits on the Gateway quota reset at 00:00 GMT.
+
 ## BLOCKED 16 Dec 14:20: free-model quota exhausted
 - The Gateway free plan's daily free-model requests ran out ("reset at 00:00 UTC"). Every answer now
   returns that error, so no clean recording is possible until 00:00 GMT 17 Dec.
