@@ -23,10 +23,12 @@ renderer draws it while it streams, and the shop's own tools supply every number
 
 ```bash
 npm install
+cp .env.example .env     # then set THESYS_API_KEY (or SLIP_API_KEY + SLIP_BASE_URL)
 npm run dev
 ```
 
-Open http://localhost:3000 and ask it something.
+Open http://localhost:3000 and ask it something. Without a key the app still boots and shows its
+first screen; asking a question returns a 503 that says which variable to set.
 
 ### The model
 
