@@ -49,7 +49,7 @@ export default function SlipChat() {
       logoUrl={SLIP_LOGO}
       starters={SLIP_STARTERS}
       theme={{ mode, lightTheme, darkTheme }}
-      scrollVariant="user-message-anchor"
+      scrollVariant="always"
     >
       <AgentInterface.Sidebar>
         <AgentInterface.SidebarHeader agentName={<Wordmark />} />

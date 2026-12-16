@@ -38,6 +38,15 @@ Any other OpenAI-compatible endpoint works through SLIP_BASE_URL / SLIP_API_KEY 
 - Prompt quality is good but unpolished: watch for prose preambles, extra screens, wrong month.
 - Then: one-minute demo video, public repo, submission post (all need his approval).
 
+## BLOCKED 16 Dec 14:20: free-model quota exhausted
+- The Gateway free plan's daily free-model requests ran out ("reset at 00:00 UTC"). Every answer now
+  returns that error, so no clean recording is possible until 00:00 GMT 17 Dec.
+- A one-shot wake is set for 00:05 GMT 17 Dec to re-record and re-cut.
+- Do NOT use /downloads/slip/slip-demo.mp4 (the 41.4s file): captions sit over spinners on some beats.
+- Fixed since that cut: newest answer scrolls to the top of the thread; chart legend removed;
+  recorder holds 6s on each finished screen (scripts/record2.mjs). Cut windows must be [t+0.5, t+5.5]
+  so a caption only ever sits over its own finished screen.
+
 ## Demo video (done 16 Dec 13:59)
 - /downloads/slip/slip-demo.mp4: 41.4s, 1440x900, captions burned in, silent.
 - Built from one continuous recording (scripts/record2.mjs) by matching each finished screen to a

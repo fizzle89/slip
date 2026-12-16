@@ -115,3 +115,8 @@ strong {
   background-color: #2e9c74 !important;
   border-color: #2e9c74 !important;
 }
+
+/* One series does not need a legend, and its swatch cannot be recoloured. */
+.openui-chart-legend {
+  display: none !important;
+}

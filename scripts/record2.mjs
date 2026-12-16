@@ -22,19 +22,26 @@ const tap = async (loc, label) => {
 };
 const marks = [];
 const shot = async (name) => {
-  await p.waitForTimeout(600);
+  await p.waitForTimeout(800);
+  await p.evaluate(() => {
+    const box = document.querySelector(".openui-agent-thread-messages");
+    const last = box && box.lastElementChild;
+    if (last) last.scrollIntoView({ block: "start" });
+  }).catch(() => {});
+  await p.waitForTimeout(500);
   await p.screenshot({ path: `${dir}/beat-${name}.png` });
+  await p.waitForTimeout(6000);
   marks.push(name);
   console.log("beat", name);
 };
 
 await p.goto("http://localhost:3000/", { waitUntil: "networkidle", timeout: 90000 });
-await p.getByPlaceholder("Ask anything...").first().waitFor({ timeout: 90000 });
+await p.locator("textarea:visible").first().waitFor({ timeout: 90000 });
 await p.waitForTimeout(2000);
 await shot("welcome");
 
 const ask = async (text, name, wait) => {
-  const box = p.getByPlaceholder("Ask anything...").first();
+  const box = p.locator("textarea:visible").first();
   await box.click({ timeout: 60000 });
   await box.type(text, { delay: 45 });
   await p.keyboard.press("Enter");
