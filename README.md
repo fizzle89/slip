@@ -1,5 +1,7 @@
 # Slip
 
+Demo: link added once the video is up.
+
 A money desk for a one-person shop. Ask the books a question and the answer is the screen that does
 the job, not a paragraph: a board of who owes you, one order's slip, a payment form, a reminder you
 can send, or the month.
@@ -60,5 +62,6 @@ hardcoded answer program.
 ## Notes
 
 - The book is in memory and reseeds on boot, so a restart resets the demo.
-- `scripts/` holds the harnesses used while building: `mock-model.mjs` (a local stand-in model),
-  `record2.mjs` (records a demo session), `shot.mjs` (screenshots a page).
+- `scripts/` holds the one-off harnesses used to build the app and record the demo: a local stand-in
+  model (`mock-model.mjs`), Playwright recorders and screenshot helpers, and the ffmpeg cut scripts.
+  None of it is part of the app.
