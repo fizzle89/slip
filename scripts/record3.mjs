@@ -18,6 +18,15 @@ const p = await ctx.newPage();
 const t0 = Date.now();
 const beats = [];
 
+// A beat is only ready when its answer is actually complete. The "Working" label
+// disappears between a tool call and the program that follows it, so the stream's
+// own end is the reliable signal: count in-flight /api/chat requests.
+let inflight = 0;
+const isChat = (url) => url.includes("/api/chat");
+p.on("request", (r) => { if (isChat(r.url())) inflight++; });
+p.on("requestfinished", (r) => { if (isChat(r.url())) inflight = Math.max(0, inflight - 1); });
+p.on("requestfailed", (r) => { if (isChat(r.url())) inflight = Math.max(0, inflight - 1); });
+
 const idle = async (maxMs = 120000) => {
   const start = Date.now();
   let prev = -1, stable = 0;
@@ -30,8 +39,8 @@ const idle = async (maxMs = 120000) => {
       };
     });
     // No thread yet means the welcome screen: nothing is streaming.
-    if (!s.working && (s.len === -1 || s.len === prev)) {
-      if (++stable >= 4) return Date.now() - t0;
+    if (!s.working && inflight === 0 && (s.len === -1 || s.len === prev)) {
+      if (++stable >= 6) return Date.now() - t0;
     } else stable = 0;
     prev = s.len;
     await p.waitForTimeout(250);
@@ -42,7 +51,7 @@ const idle = async (maxMs = 120000) => {
 const shot = async (name) => {
   const readyAt = await idle();
   if (readyAt < 0) console.log("WARN idle timeout at", name);
-  await p.evaluate(() => {
+  const pinTop = () => p.evaluate(() => {
     // The scroller is .openui-agent-thread-scroll-area; the messages div inside it
     // does not scroll at all.
     const box = document.querySelector(".openui-agent-thread-scroll-area");
@@ -59,12 +68,17 @@ const shot = async (name) => {
       box.scrollTop = Math.max(0, box.scrollTop + gap - 8);
     }
   }).catch(() => {});
-  await p.waitForTimeout(450);
+
+  // The thread re-asserts its own scroll to the bottom whenever the answer
+  // re-renders, so pin the top again just before the shot and through the hold.
+  await pinTop();
+  await p.waitForTimeout(500);
+  await pinTop();
   const shotAt = Date.now() - t0;
   await p.screenshot({ path: `${OUT}/beat-${name}.png` });
   beats.push({ name, readyAt, shotAt });
   console.log("beat", name, "ready", readyAt, "shot", shotAt);
-  await p.waitForTimeout(6000);
+  for (let i = 0; i < 28; i++) { await p.waitForTimeout(200); await pinTop(); }
 };
 
 const tap = async (loc, label) => {

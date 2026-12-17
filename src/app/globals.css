@@ -116,7 +116,10 @@ strong {
   border-color: #2e9c74 !important;
 }
 
-/* One series does not need a legend, and its swatch cannot be recoloured. */
-.openui-chart-legend {
+/* One series does not need a legend, and its swatch cannot be recoloured.
+   The library renders it as .openui-default-legend-*, not .openui-chart-legend. */
+.openui-chart-legend,
+.openui-default-legend-list,
+.openui-default-legend-item {
   display: none !important;
 }

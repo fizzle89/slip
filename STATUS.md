@@ -38,6 +38,20 @@ Any other OpenAI-compatible endpoint works through SLIP_BASE_URL / SLIP_API_KEY 
 - Prompt quality is good but unpolished: watch for prose preambles, extra screens, wrong month.
 - Then: one-minute demo video, public repo, submission post (all need his approval).
 
+## Demo video v2 (recorded 17 Dec 00:26 GMT)
+- /downloads/slip/slip-demo-v2.mp4, 33.0s, 1440x900, silent, burned captions.
+- Seven beats: title, welcome, board (GH₵4,980 / 7 orders), reminder (ORD-1041), slip
+  (1,240 / 400 / 840), payment form (840 prefilled), settled (paid 1,240, owed 0),
+  month (collected 1,860, owed 0, average 947, W1-W5 bars, no legend), end card.
+- Recorded against the real model. Latency is cut, never sped up.
+- Two defects found and fixed by looking at frames, not at timings: the "Working" label
+  clears between a tool call and the program, so the recorder now waits for the /api/chat
+  stream to close; and the chart legend is .openui-default-legend-*, not .openui-chart-legend,
+  so the old CSS rule never hid it.
+- scripts/cut4.py locates each beat screenshot in the footage (2fps signature pass, stable
+  for 4s, no index reused) instead of calibrating a clock, so a variable-frame-rate webm
+  cannot shift the windows.
+
 ## Recording pipeline (dry-run verified 16 Dec 14:44)
 - `scripts/record3.mjs` waits for the answer to finish (the shell prints "Working" while streaming),
   scrolls the newest answer to the top of `.openui-agent-thread-scroll-area` (the messages div does not
