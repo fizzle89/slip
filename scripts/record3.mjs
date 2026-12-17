@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 
 const OUT = process.env.OUT_DIR || "/tmp/vid2";
+const HOLD = Number(process.env.HOLD_MS || 6000);
 const URL = process.env.APP_URL || "http://localhost:3000/";
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -78,7 +79,7 @@ const shot = async (name) => {
   await p.screenshot({ path: `${OUT}/beat-${name}.png` });
   beats.push({ name, readyAt, shotAt });
   console.log("beat", name, "ready", readyAt, "shot", shotAt);
-  for (let i = 0; i < 28; i++) { await p.waitForTimeout(200); await pinTop(); }
+  for (let i = 0; i < Math.round(HOLD / 200); i++) { await p.waitForTimeout(200); await pinTop(); }
 };
 
 const tap = async (loc, label) => {
